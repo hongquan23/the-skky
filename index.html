@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bầu Trời Của Em</title>
+<title>Thương thương lắm!</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
 <style>
 /* Layout: one full-screen night sky on canvas. Title floats at the top, controls at the bottom, each star opens a photo over the sky. Single deliberate night look. */
 :root{
-  --night:#070a1f;     /* sky base */
+  --night:#1a0616;     /* sky base */
   --ink:#f5efff;       /* main text */
   --muted:#aeaad8;     /* secondary text */
   --rose:#ff9ec7;      /* accent */
@@ -67,7 +67,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 /* Ảnh bay lên giữa trời: không khung chữ, chỉ ảnh và viền sáng */
 .stage{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background-color:transparent;transition:background-color .45s;cursor:pointer}
-.stage.show{background-color:rgba(4,5,18,.62)}
+.stage.show{background-color:rgba(26,4,20,.62)}
 .stage img{display:block;max-width:min(calc(100vw - 56px),520px);max-height:calc(100dvh - 200px);border-radius:18px;
   box-shadow:0 0 0 1px rgba(255,220,240,.35),0 0 34px rgba(255,150,205,.5),0 0 110px rgba(170,130,255,.32)}
 /* câu chúc dưới ảnh: hiện dần sau khi ảnh bay lên xong */
@@ -133,6 +133,8 @@ body.all .head,body.all .foot{visibility:hidden}
   <div class="o-name" id="oName"></div>
 </div>
 
+
+<audio id="bgm" loop preload="auto"></audio>
 
 <script>
 // ===== Phượng hoàng 3D: nhúng nguyên phoenix.js (bỏ import/export) để mở file trực tiếp vẫn chạy. Sửa phoenix.js thì nhúng lại phần này. =====
@@ -1120,6 +1122,8 @@ return { Phoenix, PHOENIX_ACTIONS };
 // photos: mỗi ảnh là một ngôi sao sáng, tối đa 170 ảnh. Trình duyệt không tự đọc được thư mục nên phải liệt kê ở đây.
 const DATA = {
   name: "Tuyết",
+  music: "my_music.m4a",   // nhạc nền, để trống "" nếu không muốn có nhạc
+  musicVolume: .6,         // 0 đến 1 (iPhone bỏ qua số này, dùng âm lượng máy)
   ending: "Thương thương bé lắm🥰🥰🥰!",   // câu hiện dưới chân dung bằng sao
   // Trò đoán ở đầu trang: tên giấu trong đám sao. Mỗi lần đoán sai, hình rõ hơn một bậc. Không tự mở khoá: phải đoán đúng mới xem được ảnh.
   // wrong: câu báo sai lần lượt (hết câu thì lặp lại câu cuối). askHelp: hiện khi sai hơn 5 lần.
@@ -1229,8 +1233,9 @@ function makeSpike(){
   x.save(); x.translate(64,64); x.rotate(-Math.PI/4); x.translate(-64,-64); line(30, 1.2, .45); x.restore();
   return c;
 }
-const GLOW_COOL = makeGlow(170,200,255), GLOW_WARM = makeGlow(255,214,170),
-      GLOW_PINK = makeGlow(255,150,205), GLOW_GOLD = makeGlow(255,215,140), SPIKE = makeSpike();
+const GLOW_COOL = makeGlow(255,175,220), GLOW_WARM = makeGlow(255,214,170),   // GLOW_COOL: sao thường, tông hồng nhạt
+      GLOW_PINK = makeGlow(255,150,205), GLOW_GOLD = makeGlow(255,215,140), SPIKE = makeSpike(),
+      GLOW_ROSE = makeGlow(240,95,165);   // sao ảnh đã xem: hồng đậm
 
 // ===== Nền: tinh vân + dải ngân hà (vẽ sẵn) =====
 const MARGIN = 30; let neb = null, bg = [];
@@ -1239,23 +1244,23 @@ function buildBackground(){
   neb.width = W + MARGIN*2; neb.height = H + MARGIN*2;
   const x = neb.getContext("2d"), w = neb.width, h = neb.height, R = rng(7);
   const base = x.createLinearGradient(0,0,0,h);
-  base.addColorStop(0,"#050719"); base.addColorStop(.55,"#0d0e33"); base.addColorStop(1,"#26143f");
+  base.addColorStop(0,"#1c0618"); base.addColorStop(.55,"#3a0c2e"); base.addColorStop(1,"#5e1744");
   x.fillStyle = base; x.fillRect(0,0,w,h);
   x.globalCompositeOperation = "lighter";
   const blob = (cx, cy, rad, col) => { const g = x.createRadialGradient(cx,cy,0,cx,cy,rad); g.addColorStop(0,col); g.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0,0,w,h); };
-  blob(w*.2, h*.3, Math.max(w,h)*.55, "rgba(110,70,200,.28)");
+  blob(w*.2, h*.3, Math.max(w,h)*.55, "rgba(200,60,150,.28)");
   blob(w*.85, h*.62, Math.max(w,h)*.5, "rgba(255,100,170,.16)");
-  blob(w*.6, h*.15, Math.max(w,h)*.35, "rgba(60,150,210,.13)");
+  blob(w*.6, h*.15, Math.max(w,h)*.35, "rgba(255,120,190,.13)");
   blob(w*.4, h*.95, Math.max(w,h)*.45, "rgba(255,130,120,.12)");
   // dải ngân hà chéo màn hình
   x.save(); x.translate(w/2, h/2); x.rotate(-0.55);
   const band = x.createLinearGradient(0,-h*.18,0,h*.18);
-  band.addColorStop(0,"rgba(180,170,255,0)"); band.addColorStop(.5,"rgba(200,190,255,.10)"); band.addColorStop(1,"rgba(180,170,255,0)");
+  band.addColorStop(0,"rgba(255,170,220,0)"); band.addColorStop(.5,"rgba(255,190,230,.10)"); band.addColorStop(1,"rgba(255,170,220,0)");
   x.fillStyle = band; x.fillRect(-w*1.5, -h*.18, w*3, h*.36);
   const L = Math.max(w,h)*1.4;
   for (let i = 0; i < 2600; i++){
     const gx = (R()-.5)*L, gy = ((R()+R()+R())/3 - .5) * h*.32;
-    x.globalAlpha = .15 + R()*.45; x.fillStyle = R() < .3 ? "#ffe6d0" : "#dfe6ff";
+    x.globalAlpha = .15 + R()*.45; x.fillStyle = R() < .3 ? "#ffc8e4" : "#ffe0f0";
     x.fillRect(gx, gy, R() < .1 ? 1.6 : 1, R() < .1 ? 1.6 : 1);
   }
   x.restore(); x.globalAlpha = 1;
@@ -1525,12 +1530,12 @@ function makeWing(r, g, b){
   const up = new Path2D(); up.moveTo(0,-4); up.bezierCurveTo(20,-60, 94,-60, 104,-34); up.bezierCurveTo(110,-14, 60,-2, 0,2); up.closePath();
   const lo = new Path2D(); lo.moveTo(0,2); lo.bezierCurveTo(50,4, 84,22, 72,46); lo.bezierCurveTo(62,62, 24,52, 0,8); lo.closePath();
   const gr = x.createRadialGradient(0,0,4,0,0,108);
-  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.3, `rgba(${r},${g},${b},.95)`);
+  gr.addColorStop(0, "rgba(255,215,235,1)"); gr.addColorStop(.3, `rgba(${r},${g},${b},.95)`);
   gr.addColorStop(.8, `rgba(${r},${g},${b},.45)`); gr.addColorStop(1, `rgba(${r},${g},${b},.8)`);
   x.shadowColor = `rgba(${r},${g},${b},1)`; x.shadowBlur = 24;
   x.fillStyle = gr; x.fill(up); x.fill(lo); x.fill(up); x.fill(lo);   // tô hai lần cho quầng sáng dày hơn
-  x.shadowBlur = 10; x.shadowColor = "rgba(255,255,255,.9)"; x.lineWidth = 2.8; x.strokeStyle = "rgba(255,255,255,.95)"; x.stroke(up); x.stroke(lo);
-  x.shadowBlur = 12; x.fillStyle = "rgba(255,255,255,.9)";
+  x.shadowBlur = 10; x.shadowColor = `rgba(${r},${g},${b},.9)`; x.lineWidth = 2.8; x.strokeStyle = "rgba(255,200,230,.95)"; x.stroke(up); x.stroke(lo);
+  x.shadowBlur = 12; x.fillStyle = "rgba(255,225,240,.9)";
   [[70,-36,5],[86,-28,3.5],[50,26,4]].forEach(([px,py,pr]) => { x.beginPath(); x.arc(px,py,pr,0,6.283); x.fill(); });
   return c;
 }
@@ -1596,7 +1601,7 @@ function drawButterfly(b, t){
   ctx.globalAlpha = 1;
   ctx.save(); ctx.scale(open, 1); ctx.drawImage(b.look.wing, -16*k, -80*k, 160*k, 160*k); ctx.restore();
   ctx.save(); ctx.scale(-open, 1); ctx.drawImage(b.look.wing, -16*k, -80*k, 160*k, 160*k); ctx.restore();
-  ctx.globalAlpha = 1; ctx.drawImage(GLOW_WARM, -b.size*.18, -b.size*.55, b.size*.36, b.size*1.1);       // thân
+  ctx.globalAlpha = 1; ctx.drawImage(GLOW_PINK, -b.size*.18, -b.size*.55, b.size*.36, b.size*1.1);       // thân
   ctx.globalAlpha = .7; ctx.strokeStyle = "rgb(255,240,250)"; ctx.lineWidth = .8;                          // râu
   ctx.beginPath(); ctx.moveTo(0, -b.size*.4); ctx.quadraticCurveTo(-b.size*.12, -b.size*.75, -b.size*.3, -b.size*.85);
   ctx.moveTo(0, -b.size*.4); ctx.quadraticCurveTo(b.size*.12, -b.size*.75, b.size*.3, -b.size*.85); ctx.stroke();
@@ -1746,7 +1751,7 @@ function frame(now){
     const tw = reduce ? .8 : .5 + .5*Math.sin(t*s.sp + s.ph);
     const x = (((s.x*W + t*s.d*4 - par.x*s.d*26) % W) + W) % W, y = s.y*H - par.y*s.d*26;
     const a = s.a*(.3 + .7*tw)*look.sky, sz = s.r*7;
-    ctx.globalAlpha = a; ctx.drawImage(s.warm ? GLOW_WARM : GLOW_COOL, x - sz/2, y - sz/2, sz, sz);
+    ctx.globalAlpha = a; ctx.drawImage(s.warm ? GLOW_PINK : GLOW_COOL, x - sz/2, y - sz/2, sz, sz);
     if (s.r > 1.7){ const k = s.r*16*(.5 + .5*tw); ctx.globalAlpha = a*.55; ctx.drawImage(SPIKE, x - k/2, y - k/2, k, k); }
   }
 
@@ -1822,9 +1827,9 @@ function frame(now){
   const sc = .62;
   for (const s of stars){
     if (s.mem >= 0){
-      const pulse = 1 + .14*Math.sin(t*2 + s.ph), on = s.mem === active, done = seen.has(s.mem);   // sao đã xem chuyển vàng, thôi tỏa vòng
+      const pulse = 1 + .14*Math.sin(t*2 + s.ph), on = s.mem === active, done = seen.has(s.mem);   // sao đã xem chuyển hồng đậm, thôi tỏa vòng
       const g = (on ? 92 : 54)*pulse*sc;
-      ctx.globalAlpha = .95; ctx.drawImage(done ? GLOW_GOLD : GLOW_PINK, s.x - g/2, s.y - g/2, g, g);
+      ctx.globalAlpha = .95; ctx.drawImage(done ? GLOW_ROSE : GLOW_PINK, s.x - g/2, s.y - g/2, g, g);
       ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(t*.18 + s.ph);
       const k = (on ? 86 : 58)*pulse*sc; ctx.globalAlpha = .8; ctx.drawImage(SPIKE, -k/2, -k/2, k, k); ctx.restore();
       ctx.globalAlpha = 1; ctx.drawImage(GLOW_WARM, s.x - 8, s.y - 8, 16, 16);
@@ -2531,6 +2536,18 @@ function beginSky(){
   DATA.photos.slice(0, M).forEach(src => { new Image().src = src; });   // tải sẵn để chạm là có ảnh ngay
 }
 $("opening").addEventListener("click", beginSky);
+
+// ===== Nhạc nền =====
+// Trình duyệt thường chặn tự phát tiếng: thử phát ngay, nếu bị chặn thì phát ở lần chạm / gõ phím đầu tiên.
+if (DATA.music){
+  const bgm = $("bgm"), gestures = ["pointerup", "keydown"];
+  bgm.src = DATA.music; bgm.volume = DATA.musicVolume;   // thẻ audio có sẵn loop: hết bài tự phát lại
+  const play = () => { if (!document.hidden) bgm.play().catch(() => {}); };
+  gestures.forEach(n => addEventListener(n, play, true));
+  bgm.addEventListener("playing", () => gestures.forEach(n => removeEventListener(n, play, true)), {once: true});
+  document.addEventListener("visibilitychange", () => { if (document.hidden) bgm.pause(); else play(); });   // rời tab thì tạm dừng
+  play();
+}
 
 // khởi động
 addEventListener("resize", () => {
